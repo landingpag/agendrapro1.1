@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { initialData } from "@/lib/seed";
 import {
+  AppSettings,
   AppData,
   Appointment,
   Barber,
@@ -15,6 +16,9 @@ import {
 
 const STORAGE_KEY = "genuinos-mid-agenda:v1";
 const SLOT_STEP = 30;
+const DEFAULT_SETTINGS: AppSettings = {
+  branchName: "Genuinos MID"
+};
 
 export function useAgendaStore() {
   const [data, setData] = useState<AppData>(initialData);
@@ -23,7 +27,7 @@ export function useAgendaStore() {
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      setData(JSON.parse(stored));
+      setData(normalizeData(JSON.parse(stored)));
     }
     setReady(true);
   }, []);
@@ -35,6 +39,7 @@ export function useAgendaStore() {
   }, [data, ready]);
 
   const api = useMemo(() => {
+    const settings = data.settings ?? DEFAULT_SETTINGS;
     const findOrCreateClient = (name: string, whatsapp: string): Client => {
       const normalized = whatsapp.replace(/\D/g, "");
       const existing = data.clients.find((client) => client.whatsapp.replace(/\D/g, "") === normalized);
@@ -54,6 +59,11 @@ export function useAgendaStore() {
       data,
       setData,
       resetDemoData: () => setData(initialData),
+      refreshFromStorage: () => {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        setData(stored ? normalizeData(JSON.parse(stored)) : initialData);
+      },
+      settings,
       services: data.services,
       barbers: data.barbers,
       clients: data.clients,
@@ -63,6 +73,12 @@ export function useAgendaStore() {
       getService: (id: string) => data.services.find((service) => service.id === id),
       getBarber: (id: string) => data.barbers.find((barber) => barber.id === id),
       getClient: (id: string) => data.clients.find((client) => client.id === id),
+      updateSettings: (patch: Partial<AppSettings>) => {
+        setData((current) => ({
+          ...current,
+          settings: { ...(current.settings ?? DEFAULT_SETTINGS), ...patch }
+        }));
+      },
       updateClient: (clientId: string, patch: Partial<Omit<Client, "id" | "createdAt">>) => {
         setData((current) => ({
           ...current,
@@ -194,6 +210,12 @@ export function useAgendaStore() {
           blocks: [{ ...block, id: createId("blk") }, ...current.blocks]
         }));
       },
+      deleteBlock: (blockId: string) => {
+        setData((current) => ({
+          ...current,
+          blocks: current.blocks.filter((block) => block.id !== blockId)
+        }));
+      },
       createSale: (input: {
         appointmentId?: string;
         serviceId: string;
@@ -235,6 +257,13 @@ export function useAgendaStore() {
 }
 
 export type AgendaStore = ReturnType<typeof useAgendaStore>;
+
+function normalizeData(data: AppData): AppData {
+  return {
+    ...data,
+    settings: data.settings ?? DEFAULT_SETTINGS
+  };
+}
 
 export function createWhatsAppUrl(input: {
   name: string;

@@ -1,6 +1,9 @@
 import { AppData } from "@/lib/types";
 
 export const initialData: AppData = {
+  settings: {
+    branchName: "Genuinos MID"
+  },
   services: [
     {
       id: "srv-corte",
@@ -27,6 +30,8 @@ export const initialData: AppData = {
       startTime: "10:00",
       endTime: "20:00",
       breaks: [{ start: "14:00", end: "15:00" }],
+      commissionRate: 40,
+      baseSalary: 9000,
       active: true
     },
     {
@@ -38,6 +43,8 @@ export const initialData: AppData = {
       startTime: "11:00",
       endTime: "19:00",
       breaks: [{ start: "15:00", end: "16:00" }],
+      commissionRate: 40,
+      baseSalary: 8500,
       active: true
     },
     {
@@ -49,6 +56,8 @@ export const initialData: AppData = {
       startTime: "10:00",
       endTime: "18:00",
       breaks: [{ start: "13:30", end: "14:30" }],
+      commissionRate: 35,
+      baseSalary: 8000,
       active: true
     }
   ],

@@ -19,6 +19,8 @@ export type Barber = {
   startTime: string;
   endTime: string;
   breaks: { start: string; end: string }[];
+  commissionRate?: number;
+  baseSalary?: number;
   active: boolean;
 };
 
@@ -63,7 +65,12 @@ export type ScheduleBlock = {
   reason: string;
 };
 
+export type AppSettings = {
+  branchName: string;
+};
+
 export type AppData = {
+  settings?: AppSettings;
   services: Service[];
   barbers: Barber[];
   clients: Client[];

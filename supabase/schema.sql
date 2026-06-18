@@ -15,6 +15,8 @@ create table barbers (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   photo_url text,
+  commission_rate numeric(5, 2) not null default 40,
+  base_salary numeric(10, 2) not null default 0,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
